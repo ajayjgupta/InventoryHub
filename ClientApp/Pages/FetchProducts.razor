@@ -1,0 +1,49 @@
+
+@page "/fetchproducts"
+@inject HttpClient Http
+
+<h3>Product List</h3>
+
+@if (error)
+{
+    <p style="color:red">Failed to load products.</p>
+}
+else if (products == null)
+{
+    <p>Loading…</p>
+}
+else
+{
+    <ul>
+        @foreach (var p in products)
+        {
+            <li>
+                <b>@p.Name</b> – $@p.Price | Category: @p.Category.Name | Stock: @p.Stock
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    private static Product[]? cachedProducts;
+    private Product[]? products;
+    private bool error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (cachedProducts != null)
+        {
+            products = cachedProducts;
+            return;
+        }
+        try
+        {
+            products = await Http.GetFromJsonAsync<Product[]>("/api/productlist");
+            cachedProducts = products;
+        }
+        catch
+        {
+            error = true;
+        }
+    }
+}
